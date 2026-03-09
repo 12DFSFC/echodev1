@@ -1,0 +1,712 @@
+:root {
+    --bg-color: #f2f2f7;
+    --device-frame: #1d1d1f;
+    --device-border: #424245;
+    --screen-bg: #000;
+    --accent-color: #007aff;
+    --text-color: #fff;
+    --echo-primary: #5e5ce6;
+    --echo-secondary: #323232;
+    --echo-bg: #1c1c1e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: #e5e5ea;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    /* Prevent pull-to-refresh on mobile */
+    overscroll-behavior: none;
+}
+
+/* --- Mobile PWA Mode --- */
+@media (display-mode: standalone), (max-width: 450px) {
+    body {
+        background-color: #000; /* Black background for immersive feel */
+        align-items: flex-start; /* Align to top */
+    }
+    
+    .iphone-frame {
+        width: 100vw;
+        height: 100dvh; /* Dynamic Viewport Height */
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        background: transparent;
+        transform: none !important; /* Disable hover effect */
+    }
+
+    .screen {
+        border-radius: 0;
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+    
+    .status-bar {
+        padding-top: env(safe-area-inset-top);
+        height: calc(54px + env(safe-area-inset-top));
+    }
+    
+    .dynamic-island {
+        top: calc(11px + env(safe-area-inset-top));
+    }
+    
+    /* Hide hardware buttons on real mobile */
+    .btn-side { display: none; }
+}
+
+/* --- iPhone 16 Pro Frame --- */
+.iphone-frame {
+    width: 393px; /* Slightly wider */
+    height: 852px; /* Slightly taller */
+    background-color: #4a4947; /* Natural Titanium color */
+    border-radius: 55px;
+    box-shadow: 
+        0 0 0 1px #5e5e5e, /* Inner bezel highlight */
+        0 0 0 2px #2a2a2a, /* Frame edge */
+        0 0 0 6px #4a4947, /* Titanium Frame */
+        0 20px 50px rgba(0,0,0,0.5); /* Deep shadow */
+    position: relative;
+    padding: 8px; /* Thinner bezel (iPhone 15/16 Pro style) */
+    z-index: 10;
+    transition: transform 0.3s ease;
+}
+
+.iphone-frame:hover {
+    transform: scale(1.01);
+}
+
+.screen {
+    width: 100%;
+    height: 100%;
+    background-color: var(--screen-bg);
+    border-radius: 48px; /* Matches frame curvature minus padding */
+    overflow: hidden;
+    position: relative;
+    color: white;
+    /* Anti-aliasing for rounded corners */
+    mask-image: radial-gradient(white, black);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* --- Dynamic Island & Status Bar --- */
+.status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 54px; /* Taller for Dynamic Island area */
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* Vertically center items */
+    padding: 0 26px; /* Inset from curved corners */
+    z-index: 100;
+    font-size: 16px;
+    font-weight: 600;
+    pointer-events: none; /* Let clicks pass through unless on interactive elements */
+}
+
+/* Dynamic Island Container */
+.dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px; /* Default pill width */
+    height: 35px;
+    background-color: black;
+    border-radius: 20px;
+    z-index: 101;
+    display: flex;
+    justify-content: flex-end; /* Align camera to right */
+    align-items: center;
+    padding-right: 10px;
+    transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.3s;
+    pointer-events: auto; /* Interactive */
+    cursor: pointer;
+}
+
+/* Simulated Camera/FaceID sensors inside island */
+.camera {
+    width: 10px;
+    height: 10px;
+    background: #1a1a1a; /* Dark gray lens reflection */
+    border-radius: 50%;
+    box-shadow: inset 0 0 2px rgba(255,255,255,0.2);
+}
+
+/* Dynamic Island Hover Effect (Expansion) */
+.dynamic-island:hover {
+    width: 180px;
+    height: 45px;
+}
+
+/* Status Icons */
+.status-icons {
+    display: flex;
+    gap: 6px;
+    font-size: 14px;
+    align-items: center;
+}
+
+/* --- Home Indicator --- */
+.home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 5px;
+    background-color: rgba(255, 255, 255, 0.4);
+    border-radius: 3px;
+    z-index: 1000;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.home-indicator:hover {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+/* --- Screens --- */
+.app-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: scale(0.95);
+    padding-top: 50px; /* Space for status bar */
+}
+
+.app-screen.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+/* --- Lock Screen --- */
+#lock-screen {
+    /* Use a dark purple gradient background to match reference since specific wallpaper isn't provided */
+    background: linear-gradient(180deg, #1e1136 0%, #341e57 50%, #1e1136 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    z-index: 50;
+    cursor: pointer;
+}
+
+.lock-content {
+    text-align: center;
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.lock-icon {
+    font-size: 18px;
+    margin-bottom: 10px;
+    opacity: 0.8;
+}
+
+/* Reference Style: Time is BIG and Bold */
+.clock {
+    font-size: 86px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* Reference Style: Date is below Time in user image (Monday, March 9) */
+.date {
+    font-size: 20px;
+    font-weight: 500;
+    margin-top: 5px;
+    opacity: 0.9;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+/* --- Notifications Stack --- */
+.notification-stack {
+    margin-top: 30px;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.notification-card {
+    background: rgba(255, 255, 255, 0.55); /* Glassmorphism */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 18px;
+    padding: 12px 15px;
+    width: 100%;
+    text-align: left;
+    color: #000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Specific styling for the large notification */
+.notification-card:first-child {
+    background: rgba(220, 220, 230, 0.75); /* Slightly more opaque */
+}
+
+.notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.notif-app {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.notif-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 10px;
+}
+
+.notif-app span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.notif-time {
+    font-size: 12px;
+    color: #555;
+}
+
+.notif-body {
+    padding-left: 2px;
+}
+
+.notif-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    line-height: 1.3;
+    color: #000;
+}
+
+.notif-body p {
+    font-size: 15px;
+    color: #000;
+}
+
+.notif-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.notif-actions button {
+    flex: 1;
+    border: none;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+}
+
+/* Small notification styling adjustments */
+.notification-card.sm .notif-body {
+    margin-top: 0;
+}
+
+.lock-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0 46px 40px; /* Adjusted padding for button placement */
+}
+
+.quick-action {
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 0, 0, 0.4); /* Darker for better contrast on purple */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 18px;
+    transition: background 0.2s;
+}
+
+.quick-action:active {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.home-indicator-area {
+    width: 100px; /* Spacer */
+}
+
+/* Override swipe text animation */
+.swipe-text {
+    display: none;
+}
+
+/* --- Home Screen --- */
+#home-screen {
+    background: url('../images/background.jpg') center/cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 20px 20px;
+}
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px 15px;
+}
+
+.app-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.app-icon:active {
+    transform: scale(0.9);
+    filter: brightness(0.8);
+}
+
+.icon-bg {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* App Icon Image */
+.app-icon-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    display: block; /* ensure it takes space correctly */
+}
+
+/* Fallback Icon styling matches icon-bg */
+.fallback-icon {
+    /* No longer forcing display:flex !important to allow inline style="display:none" to work */
+}
+
+.app-icon span {
+    font-size: 12px;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+/* Echo App Icon */
+.echo-icon {
+    background: linear-gradient(135deg, #5e5ce6, #3a38b5);
+}
+
+.echo-logo {
+    font-family: 'Times New Roman', serif;
+    font-weight: bold;
+    font-style: italic;
+}
+
+.dock {
+    position: relative;
+    padding: 15px;
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 10px;
+}
+
+.dock-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    z-index: -1;
+}
+
+/* --- Echo App Interface --- */
+#echo-app {
+    background-color: var(--echo-bg);
+    color: white;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+}
+
+.echo-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    padding-top: 50px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    background-color: var(--echo-bg);
+    display: flex;
+    flex-direction: column;
+}
+
+.echo-page.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+}
+
+/* Echo Welcome */
+#echo-welcome {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    background: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 100%);
+}
+
+.echo-logo-lg-img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 20px;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    animation: float 3s ease-in-out infinite;
+}
+
+.echo-logo-lg {
+    font-size: 80px;
+    font-weight: 700;
+    color: var(--echo-primary);
+    margin-bottom: 20px;
+    font-family: serif;
+    font-style: italic;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+#echo-welcome h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+#echo-welcome p {
+    color: #8e8e93;
+    margin-bottom: 40px;
+    font-size: 16px;
+}
+
+.primary-btn {
+    background-color: var(--echo-primary);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+    width: 100%;
+    max-width: 250px;
+}
+
+.primary-btn:active {
+    transform: scale(0.96);
+    background-color: #4a48b8;
+}
+
+/* Echo Main */
+.echo-header {
+    padding: 0 20px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.echo-header h2 {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    background: #3a3a3c;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #8e8e93;
+}
+
+.echo-scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 80px; /* Space for home indicator */
+}
+
+.echo-card {
+    background-color: var(--echo-secondary);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.echo-card:active {
+    background-color: #48484a;
+}
+
+.card-icon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--echo-primary);
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 15px;
+    font-size: 18px;
+}
+
+.card-text {
+    flex: 1;
+}
+
+.card-text h3 {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.card-text p {
+    font-size: 14px;
+    color: #aeaeb2;
+}
+
+.fa-chevron-right {
+    color: #636366;
+    font-size: 14px;
+}
+
+/* Echo Detail Page */
+.echo-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 10px;
+    border-bottom: 1px solid #38383a;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: var(--echo-primary);
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 5px;
+}
+
+#page-title {
+    font-weight: 600;
+    font-size: 17px;
+}
+
+.echo-detail-content {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.detail-section {
+    margin-bottom: 30px;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.detail-section h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+    color: var(--echo-primary);
+}
+
+.detail-section p {
+    color: #d1d1d6;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+/* Hardware Buttons */
+.btn-side {
+    position: absolute;
+    background: #2c2c2e;
+    border-radius: 2px 0 0 2px;
+}
+.btn-silent { top: 100px; left: -3px; width: 3px; height: 30px; }
+.btn-vol-up { top: 150px; left: -3px; width: 3px; height: 60px; }
+.btn-vol-down { top: 220px; left: -3px; width: 3px; height: 60px; }
+.btn-power { top: 180px; right: -3px; width: 3px; height: 90px; border-radius: 0 2px 2px 0; }
